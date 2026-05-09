@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>连锁经营与管理 · 灵活课表</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f5f7fb;
+            font-family: 'Segoe UI', 'Roboto', 'Noto Sans', system-ui, -apple-system, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            margin: 0;
+            color: #2c3e50;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1300px;
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            padding: 2rem 1.5rem 2rem;
+        }
+
+        .header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            justify-content: space-between;
+            margin-bottom: 1.8rem;
+            padding: 0 0.5rem;
+            gap: 1rem;
+        }
+
+        .header-left h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.3rem;
+        }
+
+        .date-picker-area {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: #f8fafd;
+            padding: 0.5rem 1rem;
+            border-radius: 60px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+            border: 1px solid #eef2f6;
+        }
+
+        .week-badge {
+            background: #eef2ff;
+            color: #1e3c72;
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        input[type="date"] {
+            border: 1px solid #dce1eb;
+            border-radius: 30px;
+            padding: 0.5rem 1rem;
+            font-size: 0.95rem;
+            background: white;
+            font-weight: 500;
+            color: #1e293b;
+            cursor: pointer;
+            outline: none;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+
+        input[type="date"]:focus {
+            border-color: #2a5298;
+            box-shadow: 0 0 0 3px rgba(42,82,152,0.15);
+        }
+
+        .today-btn {
+            background: white;
+            border: 1px solid #dce1eb;
+            border-radius: 30px;
+            padding: 0.5rem 1.2rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #2a5298;
+            cursor: pointer;
+            background: #ffffff;
+            transition: 0.2s;
+        }
+
+        .today-btn:hover {
+            background: #f0f4ff;
+            border-color: #2a5298;
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            color: #5b6e8c;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-top: 0.3rem;
+        }
+
+        .schedule-table-wrapper {
+            overflow-x: auto;
+            border-radius: 20px;
+            border: 1px solid #edf2f9;
+            background: #ffffff;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.02);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+            white-space: normal;
+            table-layout: fixed;
+        }
+
+        th {
+            background: #f8fafd;
+            color: #1e3c72;
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding: 14px 6px;
+            text-align: center;
+            border-bottom: 2px solid #eef2f6;
+            letter-spacing: 0.3px;
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            transition: background 0.2s;
+        }
+
+        .highlight-col {
+            background: #fff7e0 !important;
+            box-shadow: inset 0 -3px 0 #f5b042;
+        }
+
+        .time-col {
+            width: 70px;
+            background: #f8fafd;
+            font-weight: 600;
+            color: #475569;
+            border-right: 1px solid #eef2f6;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        td {
+            border: 1px solid #f0f3f9;
+            padding: 8px 6px;
+            vertical-align: top;
+            text-align: center;
+            height: 48px;
+            font-size: 0.85rem;
+            background-color: white;
+            transition: background 0.2s;
+        }
+
+        .highlight-td {
+            background: #fffdf5;
+        }
+
+        .course-cell {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 6px 4px;
+            font-weight: 500;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+            transition: transform 0.1s ease;
+            margin: 1px;
+            font-size: 0.8rem;
+            line-height: 1.3;
+            word-break: break-word;
+        }
+
+        .course-cell:hover {
+            transform: scale(1.01);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.08);
+        }
+
+        .course-name {
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-bottom: 2px;
+        }
+
+        .course-detail {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            justify-content: center;
+            font-size: 0.7rem;
+            opacity: 0.9;
+        }
+
+        .course-detail span {
+            background: rgba(255,255,255,0.25);
+            padding: 1px 6px;
+            border-radius: 10px;
+            white-space: nowrap;
+        }
+
+        .empty-cell {
+            background: #fafbfc;
+            color: #cbd5e1;
+            font-size: 0.7rem;
+        }
+
+        /* 颜色方案 */
+        .color-0 { background: #3b5998; }
+        .color-1 { background: #2c7a7b; }
+        .color-2 { background: #8e6c4a; }
+        .color-3 { background: #b45f5f; }
+        .color-4 { background: #5b7a9a; }
+        .color-5 { background: #7d5b8c; }
+        .color-6 { background: #c17e60; }
+        .color-7 { background: #4a6b8a; }
+        .color-8 { background: #6b8c6b; }
+        .color-9 { background: #b68b6b; }
+
+        .footer-note {
+            margin-top: 1.2rem;
+            text-align: right;
+            font-size: 0.8rem;
+            color: #94a3b8;
+            padding-right: 0.5rem;
+        }
+
+        @media (max-width: 700px) {
+            .container {
+                padding: 1.2rem 0.8rem;
+            }
+            .header {
+                flex-direction: column;
+            }
+            .header-left h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="header-left">
+            <h1>📘 连锁经营与管理</h1>
+            <div class="subtitle">
+                <span class="week-badge" id="weekDisplay">第 ? 周</span>
+                <span style="color:#5b6e8c;">· 2025-2026学年第2学期</span>
+            </div>
+        </div>
+        <div class="date-picker-area">
+            <input type="date" id="datePicker" title="选择日期查看当天课表">
+            <button class="today-btn" id="todayBtn">📅 回到今天</button>
+        </div>
+    </div>
+
+    <div class="schedule-table-wrapper">
+        <table id="scheduleTable">
+            <thead>
+            <tr>
+                <th class="time-col">节次</th>
+                <th id="th-mon">周一</th>
+                <th id="th-tue">周二</th>
+                <th id="th-wed">周三</th>
+                <th id="th-thu">周四</th>
+                <th id="th-fri">周五</th>
+                <th id="th-sat">周六</th>
+                <th id="th-sun">周日</th>
+            </tr>
+            </thead>
+            <tbody id="tableBody">
+            <!-- 动态生成11节课 -->
+            </tbody>
+        </table>
+    </div>
+    <div class="footer-note" id="statusNote">
+        课表已加载 · 数据来源：艾家课表 & 24连锁(2) 课表
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ---------- 开学日期：2026年3月9日（周一）为第一周 ----------
+        const SEMESTER_START = new Date(2026, 2, 9); // 月份0基，2=3月
+
+        // ---------- 工具：根据日期计算周次 ----------
+        function getWeekNumberByDate(date) {
+            const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+            const start = new Date(SEMESTER_START.getFullYear(), SEMESTER_START.getMonth(), SEMESTER_START.getDate());
+            const diffTime = d.getTime() - start.getTime();
+            const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+            if (diffDays < 0) return 0; // 开学前
+            return Math.floor(diffDays / 7) + 1;
+        }
+
+        // 获取传入日期是星期几 (0=周日, 1=周一 ... 6=周六)
+        function getDayOfWeek(date) {
+            const day = date.getDay();
+            return day === 0 ? 7 : day; // 调整为周一=1 ... 周日=7
+        }
+
+        // ---------- 解析周次字符串 ----------
+        function parseWeeks(weekStr) {
+            const weeks = new Set();
+            const parts = weekStr.split(/[,，]/);
+            parts.forEach(part => {
+                part = part.trim();
+                if (!part) return;
+                const regex = /^(\d+)(?:-(\d+))?周(?:\(([单双])\))?$/;
+                const match = part.match(regex);
+                if (!match) return;
+                const start = parseInt(match[1], 10);
+                const end = match[2] ? parseInt(match[2], 10) : start;
+                const parity = match[3] || null;
+                for (let w = start; w <= end; w++) {
+                    if (parity === '单' && w % 2 === 0) continue;
+                    if (parity === '双' && w % 2 === 1) continue;
+                    weeks.add(w);
+                }
+            });
+            return Array.from(weeks).sort((a,b)=>a-b);
+        }
+
+        // ---------- 课程数据 ----------
+        const courses = [
+            // 星期一
+            { day: 1, start: 1, end: 3, weeksStr: "1-4周,8-16周", name: "连锁企业品类管理", teacher: "刘芳", location: "尚能楼B305" },
+            { day: 1, start: 1, end: 3, weeksStr: "5-6周", name: "连锁企业品类管理", teacher: "刘芳", location: "明德-210" },
+            { day: 1, start: 1, end: 8, weeksStr: "17-18周", name: "校内外综合实训", teacher: "王玮", location: "第07机房" },
+            { day: 1, start: 5, end: 6, weeksStr: "1-2周,4周,8-16周", name: "在线导购", teacher: "张卫民", location: "尚能楼B304" },
+            { day: 1, start: 5, end: 6, weeksStr: "5-7周", name: "在线导购", teacher: "张卫民", location: "明德-407" },
+            { day: 1, start: 9, end: 10, weeksStr: "4周", name: "在线导购", teacher: "张卫民", location: "尚能楼B304" },
+            { day: 1, start: 9, end: 11, weeksStr: "10-13周", name: "连锁企业配送管理", teacher: "高文华", location: "尚能楼B307" },
+            // 星期二
+            { day: 2, start: 1, end: 3, weeksStr: "1-4周,6-16周", name: "财务报表分析", teacher: "徐恺", location: "智汇楼501" },
+            { day: 2, start: 1, end: 3, weeksStr: "5周", name: "财务报表分析", teacher: "徐恺", location: "明德-320" },
+            { day: 2, start: 1, end: 6, weeksStr: "17-18周", name: "校内外综合实训", teacher: "王玮", location: "尚能楼B506" },
+            { day: 2, start: 5, end: 6, weeksStr: "12-16周", name: "特许经营", teacher: "王玮", location: "博雅07机房" },
+            { day: 2, start: 7, end: 8, weeksStr: "2-17周", name: "体育课", teacher: "", location: "江宁校区" },
+            { day: 2, start: 9, end: 11, weeksStr: "10-16周", name: "连锁企业配送管理", teacher: "高文华", location: "尚能楼B407" },
+            { day: 2, start: 9, end: 10, weeksStr: "17周", name: "特许经营", teacher: "王玮", location: "尚能楼B305" },
+            // 星期三
+            { day: 3, start: 1, end: 3, weeksStr: "8周", name: "连锁企业品类管理", teacher: "刘芳", location: "博雅03机房" },
+            { day: 3, start: 1, end: 3, weeksStr: "10-16周", name: "特许经营", teacher: "王玮", location: "博雅07机房" },
+            { day: 3, start: 1, end: 4, weeksStr: "17-18周", name: "校内外综合实训", teacher: "王玮", location: "尚能楼B305" },
+            { day: 3, start: 9, end: 11, weeksStr: "10-19周", name: "数字化营销", teacher: "许佳", location: "尚能楼B407" },
+            // 星期四 (已移除晚上9-11节)
+            { day: 4, start: 1, end: 3, weeksStr: "1-3周", name: "连锁企业采购管理", teacher: "高文华", location: "尚能楼B307" },
+            { day: 4, start: 1, end: 3, weeksStr: "4周,7-16周", name: "连锁企业采购管理", teacher: "高文华", location: "尚能楼B305" },
+            { day: 4, start: 1, end: 3, weeksStr: "5-6周", name: "连锁企业采购管理", teacher: "高文华", location: "第09机房" },
+            { day: 4, start: 5, end: 7, weeksStr: "1-3周(单),4-9周,11-16周", name: "零售数据分析与应用", teacher: "王玮", location: "博雅02机房" },
+            { day: 4, start: 5, end: 7, weeksStr: "2周", name: "零售数据分析与应用", teacher: "王玮", location: "明德-210" },
+            { day: 4, start: 5, end: 7, weeksStr: "10周", name: "零售数据分析与应用", teacher: "王玮", location: "尚能楼B405" },
+            // 星期五
+            { day: 5, start: 1, end: 4, weeksStr: "17-18周", name: "校内外综合实训", teacher: "王玮", location: "尚能楼B305" },
+            { day: 5, start: 5, end: 6, weeksStr: "3-8周", name: "形势与政策4", teacher: "王晓楠", location: "智汇楼401" },
+            { day: 5, start: 5, end: 7, weeksStr: "17-18周", name: "校内外综合实训", teacher: "王玮", location: "尚能楼B307" },
+            { day: 5, start: 5, end: 7, weeksStr: "19周", name: "数字化营销", teacher: "许佳", location: "尚能楼B406" },
+            { day: 5, start: 5, end: 7, weeksStr: "20周", name: "商务礼仪", teacher: "李晶", location: "博雅J11" },
+        ];
+
+        const processedCourses = courses.map(c => ({
+            ...c,
+            weeksArray: parseWeeks(c.weeksStr)
+        }));
+
+        function getCoursesByWeek(weekNum) {
+            return processedCourses.filter(c => c.weeksArray.includes(weekNum));
+        }
+
+        function getColorClass(courseName) {
+            let hash = 0;
+            for (let i = 0; i < courseName.length; i++) {
+                hash = courseName.charCodeAt(i) + ((hash << 5) - hash);
+            }
+            return 'color-' + (Math.abs(hash) % 10);
+        }
+
+        // ----- 渲染课表，并高亮指定星期几 (highlightDay: 1~7, 0或null表示不高亮) -----
+        function renderSchedule(weekNum, highlightDay = null) {
+            const activeCourses = getCoursesByWeek(weekNum);
+            const days = 7;
+            const periods = 11;
+            const dayPeriods = Array.from({ length: days }, () =>
+                Array.from({ length: periods + 1 }, () => null)
+            );
+
+            activeCourses.forEach(course => {
+                const dayIdx = course.day - 1;
+                const start = course.start;
+                const end = course.end;
+                for (let p = start; p <= end; p++) {
+                    if (dayPeriods[dayIdx][p] !== null) {
+                        console.warn(`冲突：周${weekNum} 星期${course.day} 第${p}节`, course.name);
+                    }
+                }
+                dayPeriods[dayIdx][start] = {
+                    course: course,
+                    rowspan: end - start + 1,
+                    isStart: true
+                };
+                for (let p = start + 1; p <= end; p++) {
+                    dayPeriods[dayIdx][p] = { course: course, rowspan: 0, isStart: false };
+                }
+            });
+
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+
+            for (let p = 1; p <= periods; p++) {
+                const tr = document.createElement('tr');
+                const tdTime = document.createElement('td');
+                tdTime.className = 'time-col';
+                tdTime.textContent = `第${p}节`;
+                tr.appendChild(tdTime);
+
+                for (let d = 0; d < days; d++) {
+                    const cellData = dayPeriods[d][p];
+                    const dayNum = d + 1; // 1~7
+                    if (cellData === null) {
+                        const td = document.createElement('td');
+                        td.className = 'empty-cell';
+                        if (highlightDay === dayNum) td.classList.add('highlight-td');
+                        tr.appendChild(td);
+                    } else if (cellData.isStart) {
+                        const td = document.createElement('td');
+                        td.setAttribute('rowspan', cellData.rowspan);
+                        if (highlightDay === dayNum) td.classList.add('highlight-td');
+                        const course = cellData.course;
+                        const colorClass = getColorClass(course.name);
+                        const courseDiv = document.createElement('div');
+                        courseDiv.className = `course-cell ${colorClass}`;
+                        courseDiv.innerHTML = `
+                            <div class="course-name">${course.name}</div>
+                            <div class="course-detail">
+                                ${course.teacher ? `<span>👤 ${course.teacher}</span>` : ''}
+                                <span>📍 ${course.location}</span>
+                            </div>
+                        `;
+                        td.appendChild(courseDiv);
+                        tr.appendChild(td);
+                    }
+                }
+                tbody.appendChild(tr);
+            }
+
+            // 更新表头高亮
+            const ths = ['th-mon','th-tue','th-wed','th-thu','th-fri','th-sat','th-sun'];
+            ths.forEach((id, idx) => {
+                const th = document.getElementById(id);
+                if (th) {
+                    if (highlightDay && (idx + 1) === highlightDay) {
+                        th.classList.add('highlight-col');
+                    } else {
+                        th.classList.remove('highlight-col');
+                    }
+                }
+            });
+        }
+
+        function updateDisplayForDate(date) {
+            const weekNum = getWeekNumberByDate(date);
+            const dayOfWeek = getDayOfWeek(date);
+            document.getElementById('weekDisplay').textContent = weekNum > 0 ? `第 ${weekNum} 周` : '未开学';
+            document.getElementById('statusNote').innerHTML = 
+                `当前查看：${date.toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric',weekday:'long'})} · 第${weekNum}周课表`;
+
+            if (weekNum <= 0) {
+                document.getElementById('tableBody').innerHTML = 
+                    '<tr><td colspan="8" style="text-align:center;padding:40px;color:#94a3b8;">📅 新学期尚未开始，请选择3月9日之后的日期</td></tr>';
+                // 清除高亮
+                ['th-mon','th-tue','th-wed','th-thu','th-fri','th-sat','th-sun'].forEach(id => {
+                    const th = document.getElementById(id);
+                    if (th) th.classList.remove('highlight-col');
+                });
+                return;
+            }
+            renderSchedule(weekNum, dayOfWeek);
+        }
+
+        // ---------- 初始化日期选择器 ----------
+        function initDatePicker() {
+            const picker = document.getElementById('datePicker');
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const dd = String(today.getDate()).padStart(2, '0');
+            picker.value = `${yyyy}-${mm}-${dd}`;
+            
+            picker.addEventListener('change', function(e) {
+                const selectedDate = new Date(e.target.value + 'T00:00:00');
+                if (isNaN(selectedDate.getTime())) return;
+                updateDisplayForDate(selectedDate);
+            });
+
+            document.getElementById('todayBtn').addEventListener('click', function() {
+                const now = new Date();
+                const y = now.getFullYear();
+                const m = String(now.getMonth() + 1).padStart(2, '0');
+                const d = String(now.getDate()).padStart(2, '0');
+                picker.value = `${y}-${m}-${d}`;
+                updateDisplayForDate(now);
+            });
+
+            // 初始显示今天
+            updateDisplayForDate(today);
+        }
+
+        window.addEventListener('DOMContentLoaded', initDatePicker);
+    })();
+</script>
+</body>
+</html>
